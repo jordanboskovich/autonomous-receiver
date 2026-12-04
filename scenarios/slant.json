@@ -1,0 +1,69 @@
+{
+  "name": "slant",
+  "description": "Quick inside break: receiver cuts across the middle underneath the safeties.",
+  "field": {
+    "length": 100,
+    "width": 50
+  },
+  "receiver": {
+    "id": "WR1",
+    "x": 10,
+    "y": 8,
+    "theta": 0.0
+  },
+  "target": {
+    "x": 24,
+    "y": 22
+  },
+  "defenders": [
+    {
+      "id": "CB1",
+      "x": 14,
+      "y": 9,
+      "theta": 3.1416,
+      "threat_radius": 6
+    },
+    {
+      "id": "CB2",
+      "x": 14,
+      "y": 41,
+      "theta": 3.1416,
+      "threat_radius": 6
+    },
+    {
+      "id": "LB1",
+      "x": 19,
+      "y": 17,
+      "theta": 3.1416,
+      "threat_radius": 6
+    },
+    {
+      "id": "LB2",
+      "x": 19,
+      "y": 25,
+      "theta": 3.1416,
+      "threat_radius": 6
+    },
+    {
+      "id": "LB3",
+      "x": 19,
+      "y": 33,
+      "theta": 3.1416,
+      "threat_radius": 6
+    },
+    {
+      "id": "S1",
+      "x": 34,
+      "y": 16,
+      "theta": 3.1416,
+      "threat_radius": 6
+    },
+    {
+      "id": "S2",
+      "x": 34,
+      "y": 34,
+      "theta": 3.1416,
+      "threat_radius": 6
+    }
+  ]
+}
