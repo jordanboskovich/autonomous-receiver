@@ -55,13 +55,12 @@ class GridGraph:
 
     def neighbors(self, cell: tuple[int, int]):
         """Yield (neighbor_cell, direction_index) for every in-bounds 8-neighbor.
-
-        - Interior cell -> 8 neighbors, edge -> 5, corner -> 3.
-        - Loop over enumerate(DIRECTIONS), build (x + dx, y + dy), and keep it
-          only if in_bounds.
-        - This is the grid version of HW10A's graph[node] adjacency lookup.
-        """
-        
+        Interior cell -> 8 neighbors, edge -> 5, corner -> 3."""
+        x = cell[0]
+        y = cell[1]
+        for index, direction in enumerate(DIRECTIONS):
+            if 0 <= direction[0]+x <= self.width and 0 <= direction[1]+y <= self.height:
+                yield ((direction[0]+x, direction[1]+y),direction)
 
     @staticmethod
     def move_cost(direction: int) -> float:
@@ -80,18 +79,11 @@ class GridGraph:
 
     def step_cost(self, cell, prev_dir, new_dir: int) -> float:
         """Total cost of stepping from `cell` in direction new_dir.
+        Every term is >= 0, which Dijkstra and A* both require."""
+        if self.turn_angle(prev_dir, new_dir) >= 90:
+            self.turn_penalty = self.turn_angle(prev_dir, new_dir) # is it supposed to be this or flat? 
 
-            move_cost(new_dir)
-          + threat.get(next_cell, 0.0)          # threat of the cell being ENTERED
-          + turn_penalty if turn_angle(prev_dir, new_dir) >= 90 else 0
-
-        Every term is >= 0, which Dijkstra and A* both require.
-
-        ORAL EXAM: because the cost depends on prev_dir, the search state has to
-        be (x, y, heading), not just (x, y). See pathfinder.py.
-        """
-        # TODO
-        raise NotImplementedError
+        return self.move_cost(new_dir) + self.threat.get(cell, 0.0) + self.turn_penalty
 
     def to_networkx(self):
         """Build an equivalent networkx.DiGraph for the correctness and speed comparison.
