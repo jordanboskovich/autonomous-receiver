@@ -20,18 +20,30 @@ TRIALS = 3
 
 
 def time_min_heap(data) -> float:
-    """Seconds to insert every item of data, then remove them all.
+    """Seconds to insert every item of data, then remove them all."""
+    start = time.perf_counter()
 
-    TODO: start = time.perf_counter(); build MinHeap; insert all; remove all;
-          return time.perf_counter() - start
-    """
-    raise NotImplementedError
+    heap = MinHeap()
+    for item in data:
+        heap.insert(item)
 
+    while heap:
+        heap.remove()
+
+    return time.perf_counter() - start
 
 def time_heapq(data) -> float:
     """Same as above, with a plain list plus heapq.heappush / heapq.heappop."""
-    # TODO
-    raise NotImplementedError
+    start = time.perf_counter()
+
+    heap = []
+    for item in data:
+        heapq.heappush(heap, item)
+
+    while heap:
+        heapq.heappop(heap)
+
+    return time.perf_counter() - start
 
 
 def time_astar_style(n: int) -> tuple[float, float]:

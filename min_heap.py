@@ -68,7 +68,7 @@ class MinHeap:
         
     def remove(self):
         # if the heap is empty, raise IndexError 
-        if self.heap_array[0] is None:
+        if not self.__bool__():
             raise IndexError 
 
         # save the min value from the root of the heap
@@ -89,7 +89,7 @@ class MinHeap:
         return len(self.heap_array)
 
     # ---------------------------------------------------------------------
-    # Bootstrap extensions (TODO: implement these)
+    # Bootstrap extensions
     # ---------------------------------------------------------------------
 
     def peek(self):
@@ -99,7 +99,7 @@ class MinHeap:
         - The minimum is always at index 0 (heap invariant).
         - Complexity: O(1). Nothing moves, so no percolating.
         """
-        if self.heap_array[0] is None:
+        if not self.__bool__():
             raise IndexError
 
         return self.heap_array[0]
