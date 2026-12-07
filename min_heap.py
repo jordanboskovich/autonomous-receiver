@@ -67,9 +67,9 @@ class MinHeap:
         self.percolate_up(len(self.heap_array) - 1)
         
     def remove(self):
-        # TODO (bootstrap): if the heap is empty, raise IndexError with a clear
-        # message, e.g. "remove from empty heap". Right now an empty heap
-        # fails on heap_array[0] with a confusing "list index out of range".
+        # if the heap is empty, raise IndexError 
+        if self.heap_array[0] is None:
+            raise IndexError 
 
         # save the min value from the root of the heap
         min_value = self.heap_array[0]
@@ -99,7 +99,10 @@ class MinHeap:
         - The minimum is always at index 0 (heap invariant).
         - Complexity: O(1). Nothing moves, so no percolating.
         """
-        raise NotImplementedError
+        if self.heap_array[0] is None:
+            raise IndexError
+
+        return self.heap_array[0]
 
     def __bool__(self):
         """Return True if the heap has items, False if it is empty.
@@ -107,7 +110,10 @@ class MinHeap:
         Lets A* write `while open_set:` instead of `while len(open_set) > 0:`.
         - Complexity: O(1).
         """
-        raise NotImplementedError
+        if len(self.heap_array) > 0:
+            return True
+        else:
+            return False
 
     # NOTE on (priority, counter, item) tuples for A*:
     # No new method is needed. Python compares tuples left to right, so

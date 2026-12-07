@@ -34,24 +34,29 @@ class Bot:
 
     def __init__(self, bot_id: str, role: str, x: float, y: float,
                  theta: float = 0.0, velocity=(0.0, 0.0), threat_radius: float = 0.0):
-        # TODO: raise ValueError if role is not in VALID_ROLES
-        # TODO: store every attribute; build self.position = FieldPosition(x, y)
-        raise NotImplementedError
+        self.bot_id = bot_id
+        if role not in self.VALID_ROLES:
+            raise ValueError 
+        else: 
+            self.role = role
+        self.posiiton = FieldPosition(x, y)
+        self.theta = theta
+        self.velocity = velocity
+        self.threat_radius = threat_radius
 
     def update_telemetry(self, x: float, y: float, theta: float) -> None:
-        """Overwrite position and heading with a new (simulated UDP) reading.
-
-        TODO: replace self.position with FieldPosition(x, y) and set self.theta.
-        """
-        raise NotImplementedError
+        """Overwrite position and heading with a new (simulated UDP) reading."""
+        self.position = FieldPosition(x, y)
+        self.theta = theta
 
     def distance_to(self, other) -> float:
-        """Euclidean distance to a FieldPosition OR another Bot.
-
-        TODO: if other is a Bot, use other.position; then reuse
-              FieldPosition.distance_to (don't rewrite the math).
-        """
-        raise NotImplementedError
+        """Euclidean distance to a FieldPosition OR another Bot."""
+        if type(other) == Bot:
+            return self.position.distance_to(other.position)
+        elif type(other) == FieldPosition:
+            return self.position.distance_to(other)
+        else:
+            raise ValueError
 
     def get_threat_level(self, pos: "FieldPosition", max_penalty: float = 10.0) -> float:
         """Threat this bot puts on `pos`, falling off linearly with distance.
@@ -60,17 +65,17 @@ class Bot:
             d >= threat_radius   -> 0.0
             otherwise            -> max_penalty * (1 - d / threat_radius)
 
-        So it equals max_penalty on top of the defender and 0 at the edge of its radius.
-        TODO: implement. Also return 0.0 if threat_radius <= 0 (avoids divide-by-zero).
-        """
-        raise NotImplementedError
+        So it equals max_penalty on top of the defender and 0 at the edge of its radius."""
+        d = self.distance_to(pos)
+
+        if self.threat_radius <= 0 or d >= self.threat_radius:
+            return 0.0
+        else:
+            return max_penalty * (1 - d/self.threat_radius)
 
     def cell(self) -> tuple[int, int]:
-        """Grid cell this bot occupies: (int(x), int(y)) with 1 ft cells.
-
-        TODO: implement. Used to seed the multi-source BFS.
-        """
-        raise NotImplementedError
+        """Grid cell this bot occupies: (int(x), int(y)) with 1 ft cells."""
+        return (self.position.x, self.position.y)
 
     def __repr__(self) -> str:
         return f"Bot({self.bot_id!r}, {self.role!r}, {self.position})"
