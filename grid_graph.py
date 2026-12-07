@@ -40,13 +40,18 @@ class GridGraph:
         turn_penalty   flat extra cost for any turn of 90 degrees or more.
                        0 turns the feature off.
         """
-        # TODO: store all four; default threat to {} if None
-        raise NotImplementedError
+        self.width = width
+        self.height = height
+        if threat is None:
+            self.threat = [[0 for w in width] for h in height]
+        self.turn_penalty = turn_penalty
 
     def in_bounds(self, cell: tuple[int, int]) -> bool:
         """True if 0 <= x < width and 0 <= y < height.  O(1)."""
-        # TODO
-        raise NotImplementedError
+        if 0 <= cell[0] < self.width and 0 <= cell[1] < self.height:
+            return True
+        else: 
+            return False
 
     def neighbors(self, cell: tuple[int, int]):
         """Yield (neighbor_cell, direction_index) for every in-bounds 8-neighbor.
@@ -56,28 +61,22 @@ class GridGraph:
           only if in_bounds.
         - This is the grid version of HW10A's graph[node] adjacency lookup.
         """
-        # TODO
-        raise NotImplementedError
+        
 
     @staticmethod
     def move_cost(direction: int) -> float:
-        """Base distance of one step: 1 for orthogonal, sqrt(2) for diagonal.
-
-        Hint: in DIRECTIONS, the even indices are orthogonal and the odd ones diagonal.
-        """
-        # TODO
-        raise NotImplementedError
+        """Base distance of one step: 1 for orthogonal, sqrt(2) for diagonal."""
+        if direction%2 == 0:
+            return 1
+        else: 
+            return SQRT2
 
     @staticmethod
     def turn_angle(prev_dir, new_dir: int) -> int:
-        """Turn size in degrees (0, 45, 90, 135, 180) going from prev_dir to new_dir.
-
-        - prev_dir None (the start, with no heading yet) -> 0.
-        - diff = abs(new_dir - prev_dir) % 8; steps = min(diff, 8 - diff);
-          return steps * 45
-        """
-        # TODO
-        raise NotImplementedError
+        """Turn size in degrees (0, 45, 90, 135, 180) going from prev_dir to new_dir."""
+        diff = abs(new_dir - prev_dir)%8
+        steps = min(diff, 8-diff)
+        return steps*45
 
     def step_cost(self, cell, prev_dir, new_dir: int) -> float:
         """Total cost of stepping from `cell` in direction new_dir.
@@ -107,5 +106,4 @@ class GridGraph:
 
     def __len__(self) -> int:
         """Number of nodes (cells)."""
-        # TODO
-        raise NotImplementedError
+        return self.width*self.height
