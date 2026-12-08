@@ -12,6 +12,7 @@ Cells are 1 ft x 1 ft, so the node is the cell (x, y), with x and y as ints.
 """
 
 import math
+import networkx as nx
 
 # The 8 move directions. A direction's INDEX (0-7) doubles as its "heading",
 # which the turn penalty uses. Neighbors in this list are 45 degrees apart.
@@ -44,6 +45,8 @@ class GridGraph:
         self.height = height
         if threat is None:
             self.threat = [[0 for w in width] for h in height]
+        else:
+            self.threat = threat
         self.turn_penalty = turn_penalty
 
     def in_bounds(self, cell: tuple[int, int]) -> bool:
@@ -59,8 +62,8 @@ class GridGraph:
         x = cell[0]
         y = cell[1]
         for index, direction in enumerate(DIRECTIONS):
-            if 0 <= direction[0]+x <= self.width and 0 <= direction[1]+y <= self.height:
-                yield ((direction[0]+x, direction[1]+y),direction)
+            if self.in_bounds((x+direction[0], y+direction[1])):
+                yield ((direction[0]+x, direction[1]+y),index)
 
     @staticmethod
     def move_cost(direction: int) -> float:
@@ -73,6 +76,8 @@ class GridGraph:
     @staticmethod
     def turn_angle(prev_dir, new_dir: int) -> int:
         """Turn size in degrees (0, 45, 90, 135, 180) going from prev_dir to new_dir."""
+        if prev_dir is None:
+            return 0
         diff = abs(new_dir - prev_dir)%8
         steps = min(diff, 8-diff)
         return steps*45
@@ -80,10 +85,13 @@ class GridGraph:
     def step_cost(self, cell, prev_dir, new_dir: int) -> float:
         """Total cost of stepping from `cell` in direction new_dir.
         Every term is >= 0, which Dijkstra and A* both require."""
-        if self.turn_angle(prev_dir, new_dir) >= 90:
-            self.turn_penalty = self.turn_angle(prev_dir, new_dir) # is it supposed to be this or flat? 
+        dx, dy = DIRECTIONS[new_dir]
+        next_cell = (cell[0]+dx, cell[1]+dy)
 
-        return self.move_cost(new_dir) + self.threat.get(cell, 0.0) + self.turn_penalty
+        if self.turn_angle(prev_dir, new_dir) >= 90:
+            return self.move_cost(new_dir) + self.threat.get(next_cell, 0.0) + self.turn_penalty
+
+        return self.move_cost(new_dir) + self.threat.get(next_cell, 0.0)
 
     def to_networkx(self):
         """Build an equivalent networkx.DiGraph for the correctness and speed comparison.
@@ -93,8 +101,14 @@ class GridGraph:
         - networkx has no notion of heading, so this ignores turn_penalty.
           Compare against your Dijkstra only with turn_penalty = 0.
         """
-        # TODO: import networkx as nx; G = nx.DiGraph(); G.add_edge(u, v, weight=w)
-        raise NotImplementedError
+        G = nx.DiGraph()
+
+        for x in range(self.width):
+            for y in range(self.height):
+                u = (x, y)
+                for v, d in self.neighbors(u):
+                    w = self.move_cost(d) + self.threat.get(v, 0.0)
+                    G.add_edge(u, v, w)
 
     def __len__(self) -> int:
         """Number of nodes (cells)."""
