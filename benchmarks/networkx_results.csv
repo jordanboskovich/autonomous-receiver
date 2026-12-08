@@ -1,0 +1,4 @@
+grid,our_cost,nx_cost,costs_match,our_dijkstra_s,nx_dijkstra_s,our_astar_s,nx_astar_s,nx_build_graph_s
+50x25,55.1709,55.1709,True,0.0592,0.0023,0.0188,0.0007,0.0089
+100x50,113.9117,113.9117,True,0.3424,0.0126,0.2179,0.0064,0.036
+200x100,199.8284,199.8284,True,1.5302,0.0615,0.0128,0.0011,0.1847

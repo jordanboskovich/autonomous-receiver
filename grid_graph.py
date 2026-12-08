@@ -44,7 +44,7 @@ class GridGraph:
         self.width = width
         self.height = height
         if threat is None:
-            self.threat = [[0 for w in width] for h in height]
+            self.threat = {}
         else:
             self.threat = threat
         self.turn_penalty = turn_penalty
@@ -108,7 +108,8 @@ class GridGraph:
                 u = (x, y)
                 for v, d in self.neighbors(u):
                     w = self.move_cost(d) + self.threat.get(v, 0.0)
-                    G.add_edge(u, v, w)
+                    G.add_edge(u, v, weight=w)
+        return G
 
     def __len__(self) -> int:
         """Number of nodes (cells)."""

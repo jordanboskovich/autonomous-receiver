@@ -39,7 +39,7 @@ class Bot:
             raise ValueError 
         else: 
             self.role = role
-        self.posiiton = FieldPosition(x, y)
+        self.position = FieldPosition(x, y)
         self.theta = theta
         self.velocity = velocity
         self.threat_radius = threat_radius
@@ -75,7 +75,7 @@ class Bot:
 
     def cell(self) -> tuple[int, int]:
         """Grid cell this bot occupies: (int(x), int(y)) with 1 ft cells."""
-        return (self.position.x, self.position.y)
+        return (int(self.position.x), int(self.position.y))
 
     def __repr__(self) -> str:
         return f"Bot({self.bot_id!r}, {self.role!r}, {self.position})"

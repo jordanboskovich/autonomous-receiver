@@ -1,0 +1,5 @@
+grid,V,defenders,bfs_ms,astar_s,astar_expanded,dijkstra_s,dijkstra_expanded,expansion_ratio,same_cost
+100x50,5000,1,0.28,0.0015,100,0.4368,36251,362.5,True
+100x50,5000,3,0.76,0.0015,100,0.4302,36176,361.8,True
+100x50,5000,7,1.69,0.0132,921,0.4073,33837,36.7,True
+100x50,5000,11,2.53,0.2347,16814,0.4542,38480,2.3,True

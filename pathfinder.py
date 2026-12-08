@@ -161,7 +161,8 @@ def astar(graph: GridGraph, start, goal, heuristic=euclidean) -> SearchResult:
                 f = new_g + heuristic(nbr, goal)
                 open_set.insert((f, next(counter), new_state))
 
-        return SearchResult([], math.inf, expanded)
+    # heap ran dry without reaching the goal: no path
+    return SearchResult([], math.inf, expanded)
 
 
 def dijkstra(graph: GridGraph, start, goal) -> SearchResult:

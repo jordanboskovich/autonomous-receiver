@@ -49,18 +49,45 @@ def time_heapq(data) -> float:
 def time_astar_style(n: int) -> tuple[float, float]:
     """Same test with (priority, counter, (x, y)) tuples, the real A* workload.
 
-    TODO: build [(random.random(), i, (x, y)) ...], then time both heaps on it.
+    Returns (MinHeap seconds, heapq seconds).
     """
-    raise NotImplementedError
+    rng = random.Random(0)
+    # random.random() is the f value; i is the unique counter tie-breaker;
+    # (x, y) is a cell. Tuples are slower to compare than ints, so this is
+    # closer to what A* actually does than plain ints are.
+    data = [(rng.random(), i, (rng.randrange(100), rng.randrange(50))) for i in range(n)]
+    return time_min_heap(data), time_heapq(data)
 
 
 def main():
     """For each size: take the best of TRIALS runs for each heap and print a pandas table.
 
     Columns: n | MinHeap (s) | heapq (s) | ratio (MinHeap / heapq)
-    TODO: also save it with df.to_csv('benchmarks/heap_results.csv', index=False)
     """
-    raise NotImplementedError
+    rng = random.Random(0)   # fixed seed, so the numbers are repeatable
+    rows = []
+    for n in SIZES:
+        data = [rng.randint(0, 1_000_000) for _ in range(n)]
+        # Best of TRIALS, not the average: the minimum is the run least
+        # disturbed by other programs, so it is the fairest comparison.
+        mine = min(time_min_heap(data) for _ in range(TRIALS))
+        lib = min(time_heapq(data) for _ in range(TRIALS))
+        tup_mine, tup_lib = min(time_astar_style(n) for _ in range(TRIALS))
+        rows.append({
+            "n": n,
+            "MinHeap (s)": round(mine, 4),
+            "heapq (s)": round(lib, 4),
+            "ratio": round(mine / lib, 1),
+            "MinHeap tuples (s)": round(tup_mine, 4),
+            "heapq tuples (s)": round(tup_lib, 4),
+            "tuple ratio": round(tup_mine / tup_lib, 1),
+        })
+
+    df = pd.DataFrame(rows)
+    print("MinHeap vs heapq: n inserts followed by n removes (best of", TRIALS, "runs)")
+    print(df.to_string(index=False))
+    df.to_csv("benchmarks/heap_results.csv", index=False)
+    print("Saved benchmarks/heap_results.csv")
 
 
 if __name__ == "__main__":
