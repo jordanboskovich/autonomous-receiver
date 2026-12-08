@@ -25,32 +25,42 @@ def build_threat_field(graph: GridGraph, defender_cells, radius: int = 6,
                        max_penalty: float = 10.0) -> dict:
     """Return dict[(x, y)] -> threat for every cell within `radius` steps of ANY defender.
 
-    Algorithm (the same BFS as HW10A, except the queue starts with EVERY defender):
-        dist = {}                          # cell -> steps to the NEAREST defender
-        queue = deque()
-        for c in defender_cells: dist[c] = 0; queue.append(c)
-        while queue:
-            cell = queue.popleft()
-            if dist[cell] == radius: continue          # stop spreading
-            for nbr, _ in graph.neighbors(cell):
-                if nbr not in dist:                     # dist doubles as the visited set
-                    dist[nbr] = dist[cell] + 1
-                    queue.append(nbr)
-        threat[cell] = max_penalty * (1 - dist[cell] / (radius + 1))
-
     Why it works: BFS settles cells in order of distance, so the first defender
     to reach a cell is the nearest one. Each cell is visited ONCE in total,
-    not once per defender: O(V + E), versus O(D * (V + E)) for D separate BFS runs.
+    not once per defender: O(V + E), versus O(D * (V + E)) for D separate BFS runs."""
+    dist = {} # dist[cell] = # of steps from nearest defender 
+    queue = deque() # BFS frontier 
 
-    Notes:
-    - Ignore defender cells that are out of bounds; duplicates are fine.
-    - Overlapping zones take the NEAREST defender's value (a max, not a sum).
-      Be ready to say why: summing would need a BFS per defender.
-    - Use (radius + 1) in the falloff so cells at exactly `radius` still get a small threat.
-    - Also return nothing for cells beyond radius (absent means 0).
-    """
-    # TODO
-    raise NotImplementedError
+    # instead of starting BFS from one node, put every defender in the queue
+    # at distance 0 before the loop, then grow all threat zones outward one ring at a time
+    for c in defender_cells:
+        # skip out of bounds and duplicates 
+        if graph.in_bounds(c) and c not in dist:
+            dist[c]=0
+            queue.append(c)
+
+    threat = {}
+    
+    while queue:
+        # FIFO: cells come out in order of distance (0, 1, ...)
+        cell = queue.popleft()
+
+        # record the cell's threat when it is dequeued 
+        threat[cell] = max_penalty * (1-dist[cell]/(radius+1))
+
+        if dist[cell] >= radius:
+            continue
+        
+        # graph.neihbors yields (neighbor_cell, direction_index)
+        for nbr, dir in graph.neighbors(cell):
+
+            # first time we see nbr, it was reached by the nearest defender 
+            if nbr not in dist: 
+                dist[nbr] = dist[cell]+1
+                queue.append(nbr)
+
+    return threat
+    
 
 
 # ---------------------------------------------------------------------------
@@ -62,10 +72,8 @@ def euclidean(a, b) -> float:
 
     Admissible: no path can be shorter than a straight line, and threat and
     turn costs only ADD cost, so h never overestimates.
-    (Octile distance is also admissible and tighter, which makes a nice extension benchmark.)
     """
-    # TODO: math.dist(a, b)
-    raise NotImplementedError
+    return math.dist(a, b)
 
 
 def zero_heuristic(a, b) -> float:
@@ -97,42 +105,68 @@ def astar(graph: GridGraph, start, goal, heuristic=euclidean) -> SearchResult:
     step_cost depends on the previous direction (the turn penalty).
     The goal test only checks (x, y): reaching goal from any heading counts.
 
-    Outline:
-        counter = count()                       # tie-breaker, so states never get compared
-        start_state = (sx, sy, None)
-        g = {start_state: 0.0}                  # best known cost to each state
-        prev = {start_state: None}              # predecessor "plan" dict (HW10B)
-        closed = set()                          # O(1) average "already expanded" check
-        open_set = MinHeap(); open_set.insert((h(start), next(counter), start_state))
-
-        while open_set:
-            f, _, state = open_set.remove()
-            if state in closed: continue        # stale duplicate (lazy deletion)
-            closed.add(state); expanded += 1
-            if (state[0], state[1]) == goal: return SearchResult(reconstruct(...), g[state], expanded)
-            for nbr, d in graph.neighbors((x, y)):
-                new_state = (nbr[0], nbr[1], d)
-                new_g = g[state] + graph.step_cost((x, y), heading, d)
-                if new_g < g.get(new_state, inf):
-                    g[new_state] = new_g; prev[new_state] = state
-                    open_set.insert((new_g + h(nbr, goal), next(counter), new_state))
-        return SearchResult([], math.inf, expanded)
-
-    Edge cases: raise ValueError if start or goal is out of bounds; when
-    start == goal, return path [start] with cost 0.
-
-    ORAL EXAM: lazy deletion (pushing duplicates and skipping stale pops)
+    Lazy deletion (pushing duplicates and skipping stale pops)
     replaces decrease-key, which a plain binary heap can't do efficiently.
     Complexity: O((V + E) log V); here V = cells * 9 headings.
     """
-    # TODO
-    raise NotImplementedError
+    if not graph.in_bounds(start) or not graph.in_bounds(goal):
+        raise ValueError(f"start {start} or goal {goal} is off the field")
+
+    counter = count()
+    start_state = (start[0], start[1], None)
+
+    # g[state] = cheapest cost found so far from start to that state
+    g = {start_state: 0.0}
+
+    # prev[state] = the state we came from on the best path found so far 
+    prev = {start_state: None}
+
+    closed = set()
+    expanded = 0
+
+    # the open set / frontier
+    open_set = MinHeap()
+
+    # straight-line distance is a good guess because the real remaining cost is never less than the straight-line distance 
+    open_set.insert((heuristic(start, goal), next(counter), start_state))
+
+    while open_set:
+        _, _, state = open_set.remove() 
+
+        # a state can be in a heap several times, but the first is the cheapest 
+        if state in closed:
+            continue
+        closed.add(state)
+        expanded += 1
+
+        x, y, heading = state
+
+        if (x, y) == goal: 
+            return SearchResult(reconstruct_path(prev, state), g[state], expanded)
+
+        for nbr, d in graph.neighbors((x, y)):
+            new_state = (nbr[0], nbr[1], d)
+
+            if new_state in closed: 
+                continue
+
+            new_g = g[state] + graph.step_cost((x, y), heading, d)
+
+            # only keep it if it beats the best cost we knew
+            if new_g < g.get(new_state, math.inf):
+                g[new_state] = new_g
+                prev[new_state] = state
+
+                # heuristic is computed on (x, y) only, heading doesn't change straight-line distance 
+                f = new_g + heuristic(nbr, goal)
+                open_set.insert((f, next(counter), new_state))
+
+        return SearchResult([], math.inf, expanded)
 
 
 def dijkstra(graph: GridGraph, start, goal) -> SearchResult:
     """Dijkstra is just A* with h = 0. Keep it a one-liner so both share one implementation."""
-    # TODO: return astar(graph, start, goal, heuristic=zero_heuristic)
-    raise NotImplementedError
+    return astar(graph, start, goal, heuristic=zero_heuristic)
 
 
 def reconstruct_path(prev: dict, end_state) -> list:
@@ -142,8 +176,17 @@ def reconstruct_path(prev: dict, end_state) -> list:
     HW10B used a recursive generator; a while loop plus reverse() is fine and
     can't hit Python's recursion limit on long paths (a 100-step route is close).
     """
-    # TODO
-    raise NotImplementedError
+    path = []
+    state = end_state
+
+    # prev[start_state] is None, so the loop stops after adding the start
+    while state is not None: 
+        path.append((state[0], state[1]))
+        state = prev[state]
+
+    # Walked goal -> start, so flip it to start -> goal
+    path.reverse()
+    return path
 
 
 # ---------------------------------------------------------------------------
@@ -162,5 +205,15 @@ def plan_route(graph_width, graph_height, defender_cells, start, goal,
 
     Returns (SearchResult, threat_dict, graph) so the visualizer can draw everything.
     """
-    # TODO
-    raise NotImplementedError
+    # an empty field graph (no threat)
+    graph = GridGraph(graph_width, graph_height, turn_penalty=turn_penalty)
+
+    # multi-source BFS from every defender gives the threat map
+    threat = build_threat_field(graph, defender_cells, radius=radius)
+
+    # attach the threat map, so step_cost charges it on every step
+    graph.threat = threat
+
+    result = astar(graph, start, goal) #search
+
+    return result, threat, graph
