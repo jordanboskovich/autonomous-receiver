@@ -94,10 +94,7 @@ class MinHeap:
 
     def peek(self):
         """Return the smallest item WITHOUT removing it.
-
-        - Raise IndexError if the heap is empty (same as remove()).
-        - The minimum is always at index 0 (heap invariant).
-        - Complexity: O(1). Nothing moves, so no percolating.
+        Complexity: O(1). Nothing moves, so no percolating.
         """
         if not self.__bool__():
             raise IndexError
@@ -106,17 +103,9 @@ class MinHeap:
 
     def __bool__(self):
         """Return True if the heap has items, False if it is empty.
-
-        Lets A* write `while open_set:` instead of `while len(open_set) > 0:`.
-        - Complexity: O(1).
+        Complexity: O(1).
         """
         if len(self.heap_array) > 0:
             return True
         else:
             return False
-
-    # NOTE on (priority, counter, item) tuples for A*:
-    # No new method is needed. Python compares tuples left to right, so
-    # insert((f, count, (x, y))) orders by f first and then by count. Because
-    # count is unique, the comparison never reaches the (x, y) cell. The caller
-    # (Pathfinder) keeps the counter, e.g. via itertools.count().

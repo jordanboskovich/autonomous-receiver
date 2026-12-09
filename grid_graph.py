@@ -2,7 +2,7 @@
 grid_graph.py - the football field as an implicit 2D grid graph.
 
 Bootstrap extension of HW10A/B: instead of storing an adjacency list
-(dict[int, list[int]]), neighbors are COMPUTED on demand from (x, y).
+(dict[int, list[int]]), neighbors are computed on demand from (x, y).
 A 100 x 50 field has 5,000 nodes and roughly 8 * 5,000 = 40,000 directed edges,
 so an explicit adjacency dict would just be a waste of memory.
 

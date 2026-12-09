@@ -6,7 +6,7 @@ Pipeline:
 
 Bootstrap extension of HW10B flights.py: same structure (frontier, visited set,
 predecessor "plan" dict, rebuild the path), but it runs on the GridGraph and
-uses YOUR MinHeap instead of heapq.
+uses my MinHeap instead of heapq.
 """
 
 import math
@@ -174,8 +174,7 @@ def reconstruct_path(prev: dict, end_state) -> list:
     """Walk the predecessor dict back from end_state, then reverse.
 
     Returns a list of (x, y) cells, dropping heading from each state.
-    HW10B used a recursive generator; a while loop plus reverse() is fine and
-    can't hit Python's recursion limit on long paths (a 100-step route is close).
+    HW10B used a recursive generator; a while loop plus reverse() is fine 
     """
     path = []
     state = end_state
@@ -200,9 +199,6 @@ def plan_route(graph_width, graph_height, defender_cells, start, goal,
 
     Build the threat field, then run astar. Threat only adds cost (it never
     blocks a cell), so a path always exists unless start or goal is invalid.
-    EXTENSION: if you later make the defender cells themselves impassable, and
-    astar returns no path, shrink `radius` by 1 and retry down to min_radius
-    (Risk 1's fallback).
 
     Returns (SearchResult, threat_dict, graph) so the visualizer can draw everything.
     """

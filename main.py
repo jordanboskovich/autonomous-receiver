@@ -1,5 +1,5 @@
 """
-main.py - run one scenario end to end. This is what you show in the video demo.
+main.py - run one scenario end to end.
 
 Usage:
     python3 main.py scenarios/slant.json
@@ -24,7 +24,7 @@ def main():
     parser.add_argument("--compare", action="store_true", help="also run Dijkstra")
     args = parser.parse_args()
 
-    # 1. Read the scenario file (our stand-in for UDP telemetry).
+    # 1. Read the scenario file (stand-in for UDP telemetry).
     scenario = load_scenario(args.scenario)
     start = scenario.receiver.cell()
 
@@ -41,7 +41,7 @@ def main():
     print(f"  A*:       {len(result.path)} cells, cost {result.cost:.2f}, "
           f"{result.expanded} states expanded, {astar_time * 1000:.1f} ms")
 
-    # 5. Optional Dijkstra baseline on the SAME graph (same threat, same turn penalty).
+    # 5. Optional Dijkstra baseline on the same graph (same threat, same turn penalty).
     d = None
     if args.compare:
         t0 = time.perf_counter()
