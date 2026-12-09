@@ -89,6 +89,7 @@ Same costs on every grid, so my implementation is correct. networkx is roughly 2
 ## Use of AI
 - Gemini notebook (the course tutor) for planning: brainstorming the idea, picking the data structures, and writing the proposal
 - Claude Code for setting up the repo and some of the function skeletons, reviewing my code, and generating some of the benchmark/test scripts
+- Claude for making the comparison tables in this README
 
 ## Other notes (oral exam review)
 - min_heap.py: invariant is parent <= child, so the min is always at index 0. Parent is (i - 1) // 2, children are 2i + 1 and 2i + 2. percolate_up after an insert, percolate_down after a remove, both O(log n) because the tree height is log n
